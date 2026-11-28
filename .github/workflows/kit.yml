@@ -321,6 +321,17 @@ jobs:
           { echo "### ghostty +setup and +doctor (${{ matrix.arch }})"; echo '```'; grep -vE '^#' setup-e2e.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat setup-e2e.txt
           exit $rc
+      # The window menu's icons, as the macOS app has (ci/menuicons-check.sh): drawn from Windows' icon
+      # font, which Wine does not have.
+      - name: Menu icons from Windows' icon font
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          PY: python
+          PYTHONUTF8: '1'
+        run: |
+          ./ci/menuicons-check.sh "$GEXE" menuicons > menuicons.txt 2>&1; rc=$?
+          cat menuicons.txt; exit $rc
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -341,6 +352,8 @@ jobs:
             resize/*.txt
             setup-e2e.txt
             setup-e2e/*.txt
+            menuicons.txt
+            menuicons/menu.json
             resize/*/read-*.json
             resize/*/shot-*.json
             resize/*/ghostty.log
