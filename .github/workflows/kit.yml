@@ -310,6 +310,17 @@ jobs:
           done; done
           { echo "### The prompt line on a resize (${{ matrix.arch }})"; echo '```'; cat resize/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $fails
+      # `ghostty +setup` / `+doctor` / `+setup --remove` on real Windows (ci/setup-e2e.sh): the Start menu
+      # shortcut keeps its AppUserModelID, the three "Open Ghostty here" keys in HKCU are written and
+      # removed again, and +doctor says so each time. Wine's shell links keep no AppUserModelID.
+      - name: ghostty +setup and +doctor
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          ./ci/setup-e2e.sh "$GEXE" setup-e2e > setup-e2e.txt 2>&1; rc=$?
+          { echo "### ghostty +setup and +doctor (${{ matrix.arch }})"; echo '```'; grep -vE '^#' setup-e2e.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat setup-e2e.txt
+          exit $rc
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -328,6 +339,8 @@ jobs:
             wintest/fonts/*.json
             wintest/after-typing.bmp
             resize/*.txt
+            setup-e2e.txt
+            setup-e2e/*.txt
             resize/*/read-*.json
             resize/*/shot-*.json
             resize/*/ghostty.log

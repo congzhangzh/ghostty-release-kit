@@ -16,7 +16,9 @@ Ghostty to the Start menu and "Open Ghostty here" to folders in Explorer, and un
 Settings > Apps. It is not signed yet, so SmartScreen says "Windows protected your PC" the first
 time: More info, then Run anyway. Or unzip `ghostty-<version>-windows-x86_64.zip` (`-aarch64`)
 anywhere and run `ghostty.exe`; the `README.txt` beside it says what works and what does not
-yet.
+yet. With the zip or with PyPI (`uv tool install ghostty-for-windows`), `ghostty +setup --yes`
+adds the Start menu shortcut and "Open Ghostty here" as the setup does (`--remove` takes them out
+again), and `ghostty +doctor` checks an install.
 
 Ghostty for Windows opens a local stats pipe (`\\.\pipe\ghostty-<pid>.stats`) for your own
 tools: frame timings, CPU and memory, tab titles. Only processes of your own user on this
