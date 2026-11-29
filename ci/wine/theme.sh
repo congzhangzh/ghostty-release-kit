@@ -16,7 +16,9 @@ out=$(cd "$out" && pwd)
 pkg=$(cd "$pkg" && pwd)
 log=$out/test.log
 : > "$log"
-export WINEPREFIX=$out/wineprefix WINEDEBUG=${WINEDEBUG:-err+all,fixme-all} WINEDLLOVERRIDES="mscoree,mshtml="
+. "$(dirname "$0")/prefix.sh"
+wine_prefix theme
+export WINEDEBUG=${WINEDEBUG:-err+all,fixme-all} WINEDLLOVERRIDES="mscoree,mshtml="
 export GHOSTTY_LOG=stderr
 say() { echo "$*" | tee -a "$log"; }
 cleanup() { [ -n "${pid:-}" ] && kill "$pid" 2> /dev/null; wineserver -k 2> /dev/null; }

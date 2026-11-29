@@ -21,7 +21,9 @@ exe=$1 out=$2
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-export WINEPREFIX=$out/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
+. "$(dirname "$0")/prefix.sh"
+wine_prefix notify
+export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 log=$out/test.log
 : > "$log"
 say() { echo "$*" | tee -a "$log"; }

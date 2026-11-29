@@ -10,7 +10,9 @@ set -u
 exe=$(cd "$(dirname "$1")" && pwd)/$(basename "$1") probes=$(cd "$2" && pwd) out=$3
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-export WINEPREFIX=${WINEPREFIX:-$out/wineprefix} WINEDEBUG=${WINEDEBUG:--all} WINEDLLOVERRIDES="mscoree,mshtml="
+. "$(dirname "$0")/wine/prefix.sh"
+[ -n "${WINEPREFIX:-}" ] || wine_prefix e2e
+export WINEDEBUG=${WINEDEBUG:--all} WINEDLLOVERRIDES="mscoree,mshtml="
 [ -d "$WINEPREFIX" ] || wineboot -i > "$out/wineboot.log" 2>&1
 timeout 300 wine "$probes/e2e.exe" "$(winepath -w "$exe")" "$(winepath -w "$out")" "$(winepath -w "$probes/emit.exe")"
 rc=$?

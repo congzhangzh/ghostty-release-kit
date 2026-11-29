@@ -17,7 +17,9 @@ exe=$1 out=$2 build=$3; mkdir -p "$out"; out=$(cd "$out" && pwd); here=$(cd "$(d
 export GHOSTTY_WHATSNEW=off GHOSTTY_BATCH=1 # What's new opens once after an upgrade, and every prefix here is new
 log=$out/test.log; : > "$log"
 say() { echo "$*" | tee -a "$log"; }
-export WINEPREFIX=$out/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
+. "$(dirname "$0")/prefix.sh"
+wine_prefix statsipc
+export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 [ -d "$WINEPREFIX" ] || wineboot -i > "$out/wineboot.log" 2>&1
 fails=0
 check() { python3 -I "$here/statsipc-check.py" "$@" | tee -a "$log"; [ "${PIPESTATUS[0]}" = 0 ] || fails=$((fails+1)); }

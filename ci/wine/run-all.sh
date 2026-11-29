@@ -53,6 +53,8 @@ export WINE_HELPERS
 # take the typing. Off for every test; about.sh unsets it itself, as it tests that box.
 export GHOSTTY_WHATSNEW=off GHOSTTY_BATCH=1
 
+# Each test's Wine prefixes live under $proot/<test> (ci/wine/prefix.sh) and go when it ends.
+proot=${WINE_PREFIX_ROOT:-${RUNNER_TEMP:-$HOME/tmp}/ghostty-kit-wine}/run-all.$$
 summary=$out/summary.md
 results=()
 total=0 failed=0
@@ -61,13 +63,14 @@ run() { # run <name> <script> <args...>
 	shift
 	echo "== $name"
 	t0=$(date +%s)
-	timeout -k 10 "${WINE_TEST_TIMEOUT:-600}" xvfb-run -a -s "-screen 0 1280x800x24" bash "$@" > "$out/$name.out" 2>&1
+	WINE_PREFIX_ROOT=$proot/$name timeout -k 10 "${WINE_TEST_TIMEOUT:-600}" xvfb-run -a -s "-screen 0 1280x800x24" bash "$@" > "$out/$name.out" 2>&1
 	rc=$?
 	t1=$(date +%s)
 	secs=$((t1 - t0))
 	total=$((total + secs))
 	# a test that timed out or crashed may leave its wineserver behind
-	WINEPREFIX=$out/$name/wineprefix wineserver -k 2> /dev/null
+	for p in "$proot/$name"/*; do [ -d "$p" ] && WINEPREFIX=$p wineserver -k 2> /dev/null; done
+	rm -rf -- "${proot:?}/$name" # the test's prefixes (ci/wine/prefix.sh), if it could not remove them itself
 	last=$(tr -d '\r' < "$out/$name.out" | sed '/^[[:space:]]*$/d' | tail -1)
 	[ $rc = 124 ] && last="timed out after ${WINE_TEST_TIMEOUT:-600} s; $last"
 	if [ $rc = 0 ] && [ "$last" = PASS ]; then result=PASS; else result="FAIL (exit $rc)"; failed=$((failed + 1)); fi

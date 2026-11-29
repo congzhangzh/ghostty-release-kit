@@ -19,7 +19,9 @@ sendcmd=${WINE_HELPERS:-$here/bin}/sendcmd.exe
 log=$out/test.log; : > "$log"
 say() { echo "$*" | tee -a "$log"; }
 [ -f "$sendcmd" ] || { say "FAIL no $sendcmd: run build-helpers.sh"; exit 1; }
-export WINEPREFIX=$out/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_TITLEBAR=tabs
+. "$(dirname "$0")/prefix.sh"
+wine_prefix about
+export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_TITLEBAR=tabs
 [ -d "$WINEPREFIX" ] || wineboot -i > "$out/wineboot.log" 2>&1
 wine reg add "HKCU\\Software\\Wine\\X11 Driver" /v Decorated /t REG_SZ /d N /f > /dev/null 2>&1
 fails=0

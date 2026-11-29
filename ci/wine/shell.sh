@@ -11,6 +11,7 @@
 # C:\fake-pwsh-ran.txt with its own path, then runs cmd.exe.
 # Each case gets a fresh Wine prefix. Run inside xvfb-run. Writes <out>/test.log.
 set -u
+. "$(dirname "$0")/prefix.sh"
 export GHOSTTY_WHATSNEW=off GHOSTTY_BATCH=1 # What's new opens once after an upgrade, and every prefix here is new
 pkg=$(cd "$1" && pwd) out=$2
 mkdir -p "$out"
@@ -51,7 +52,8 @@ check() { # check <case> <description> <condition...>
 
 for c in none path pf; do
 	mkdir -p "$out/$c"
-	export WINEPREFIX=$out/$c/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_LOG=stderr
+	wine_prefix "shell-$c"
+	export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_LOG=stderr
 	unset WINEPATH
 	wineboot -i > "$out/$c/wineboot.log" 2>&1
 	c_drive=$WINEPREFIX/drive_c

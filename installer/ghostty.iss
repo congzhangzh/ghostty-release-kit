@@ -65,6 +65,9 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 SetupLogging=yes
+; Explorer and the taskbar cache an exe's icon: an upgrade from a build without one (before
+; 20261128.5) would keep the blank icon. Inno then sends SHChangeNotify(SHCNE_ASSOCCHANGED) at the end.
+ChangesAssociations=yes
 ; A running Ghostty on an upgrade (the PO's decision, after the macOS app: its updater asks
 ; before it quits the app, and closing Ghostty ends the shells running in it):
 ;   - interactive: Inno's "Preparing to Install" page names it, says its shells will end, and the

@@ -322,6 +322,17 @@ jobs:
           { echo "### ghostty +setup and +doctor (${{ matrix.arch }})"; echo '```'; grep -vE '^#' setup-e2e.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat setup-e2e.txt
           exit $rc
+      # Ghostty's own icon in ghostty.exe and on its window (ci/icon-e2e.sh): what the taskbar, Alt+Tab,
+      # the Start menu and Explorer show; builds before 20261128.5 had none.
+      - name: Ghostty's icon in the exe and on the window
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          set +e
+          ./ci/icon-e2e.sh "$GEXE" icon-e2e > icon-e2e.txt 2>&1; rc=$?
+          cat icon-e2e.txt; exit $rc
       # The window menu's icons, as the macOS app has (ci/menuicons-check.sh): drawn from Windows' icon
       # font, which Wine does not have.
       - name: Menu icons from Windows' icon font
@@ -355,6 +366,9 @@ jobs:
             setup-e2e.txt
             setup-e2e/*.txt
             menuicons.txt
+            icon-e2e.txt
+            icon-e2e/*.txt
+            icon-e2e/*.json
             menuicons/*.json
             resize/*/read-*.json
             resize/*/shot-*.json
