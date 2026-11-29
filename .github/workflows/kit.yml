@@ -317,6 +317,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
+          set +e
           ./ci/setup-e2e.sh "$GEXE" setup-e2e > setup-e2e.txt 2>&1; rc=$?
           { echo "### ghostty +setup and +doctor (${{ matrix.arch }})"; echo '```'; grep -vE '^#' setup-e2e.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat setup-e2e.txt
@@ -330,6 +331,7 @@ jobs:
           PY: python
           PYTHONUTF8: '1'
         run: |
+          set +e
           ./ci/menuicons-check.sh "$GEXE" menuicons > menuicons.txt 2>&1; rc=$?
           cat menuicons.txt; exit $rc
       - name: Keep the results

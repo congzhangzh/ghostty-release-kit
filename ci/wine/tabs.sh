@@ -16,7 +16,7 @@ export GHOSTTY_WHATSNEW=off GHOSTTY_BATCH=1 # What's new opens once after an upg
 exe=$1 out=$2; mkdir -p "$out"; out=$(cd "$out" && pwd)
 log=$out/test.log; : > "$log"
 say() { echo "$*" | tee -a "$log"; }
-export WINEPREFIX=$out/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_LOG=stderr
+export WINEPREFIX=$out/wineprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" GHOSTTY_LOG=stderr GHOSTTY_TEST_CONTROL=1
 wineboot -i > "$out/wineboot.log" 2>&1
 win=$(winepath -w "$out")
 wine "$exe" > "$out/ghostty.log" 2>&1 & pid=$!
@@ -47,9 +47,10 @@ run "echo %T%> $win\\m3.txt"; check m3.txt first "2. Ctrl+PageUp went back to ta
 # area. Find the client area's origin from the X window tree (Wine draws the frame itself when
 # no window manager runs, so the client is offset by the caption).
 eval "$(xdotool getwindowgeometry --shell "$wid")"
-bar=30
-cx=$((WIDTH - bar / 2)); cy=$((bar / 2))
-# The client area starts below the caption: find the first row of the bar's color under it.
+# The + from the test pipe's "list" (screen coordinates; lane A's tabs-test.v3): since 20261128.3 a
+# chevron (the shells list) sits right of it, so the bar's right-most square is no longer the +.
+read -r PX PY PW PH < <(timeout 30 wine "$exe" --ctl '{"cmd":"list"}' 2> /dev/null | tr -d '\r' | python3 -I -c 'import json,sys; p=json.load(sys.stdin)["windows"][0].get("plus") or [0,0,0,0]; print(*p)')
+cx=$((PX + PW / 2 - X)); cy=$((PY + PH / 2 - Y)); CAPTION=0
 xdotool mousemove --window "$wid" "$cx" "$((cy + ${CAPTION:-0}))"
 say "#    window ${WIDTH}x${HEIGHT} at $X,$Y; clicking + at $cx,$((cy + ${CAPTION:-0})) (window coords)"
 xdotool click 1; sleep 3; shot 3-plus

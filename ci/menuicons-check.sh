@@ -2,7 +2,7 @@
 # ci/menuicons-check.sh <ghostty.exe> <out> (from lane A's menuicons-test.v1, 2026-11-28): on REAL Windows, the window
 # menu's items that the macOS app gives an icon (About 4112, Open config 4144, Reload config 4160, Font > Reset size
 # 8224) have one, drawn from Windows' own icon font (Segoe Fluent Icons, else Segoe MDL2 Assets), with no test
-# variable set. Wine has neither font, so only real Windows shows it. Through the test pipe's "menu" (each item's
+# variable set; where Windows has neither font (some Server runners), no item has one. Wine has neither font. Through the test pipe's "menu" (each item's
 # "icon"). Prints ok/FAIL lines, then PASS or FAIL (n); exits with the fail count.
 set -u
 exe=$1 out=$2; mkdir -p "$out"
@@ -21,6 +21,14 @@ import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))
 items = m.get("items") or m.get("menu") or []
 print(" ".join(sorted((str(i["id"]) for i in items if i.get("icon")), key=int)) or "none")' "$out/menu.json" 2>&1)
-fact "the four items have an icon (4112 4144 4160 8224), the others none" "$got" "4112 4144 4160 8224"
+# The icon fonts this Windows has (Windows 11 has both; a Windows Server runner may have neither):
+# with one, exactly the four items have an icon; with none, no item has one (no broken glyph).
+fonts=$(reg query 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' 2> /dev/null | tr -d '\r' | grep -oiE 'Segoe (Fluent Icons|MDL2 Assets)' | sort -u | paste -sd, -)
+echo "#    icon fonts here: ${fonts:-none}"
+if [ -n "$fonts" ]; then
+  fact "the four items have an icon (4112 4144 4160 8224), the others none" "$got" "4112 4144 4160 8224"
+else
+  fact "no icon font on this Windows: no item has an icon" "$got" none
+fi
 [ $fails = 0 ] && echo PASS || echo "FAIL ($fails)"
 exit $fails
