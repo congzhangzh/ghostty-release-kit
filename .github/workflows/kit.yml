@@ -355,7 +355,7 @@ jobs:
             setup-e2e.txt
             setup-e2e/*.txt
             menuicons.txt
-            menuicons/menu.json
+            menuicons/*.json
             resize/*/read-*.json
             resize/*/shot-*.json
             resize/*/ghostty.log

@@ -20,7 +20,8 @@ ghostty
 `ghostty +setup --yes` adds what the setup.exe adds, for you alone and with no admin rights: Ghostty
 in the Start menu (its notifications need that shortcut) and "Open Ghostty here" on folders in
 Explorer. `ghostty +setup --remove --yes` takes them out again (only what `+setup` wrote), and
-`ghostty +doctor` checks the install and says how to fix what it finds.
+`ghostty +doctor` checks the install and says how to fix what it finds. Until it is set up,
+Ghostty offers it once at start and keeps a small button for it left of the "?".
 
 Once, without installing: `uvx --from ghostty-for-windows ghostty`. Arguments go to
 `ghostty.exe` as they are, e.g. `ghostty /buildinfo`. `uv tool upgrade ghostty-for-windows`

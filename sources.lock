@@ -350,10 +350,11 @@
 #   - Tested on this release's source: +setup, --remove and +doctor under Wine (32 checks) and in
 #   the release run on real Windows x64 and Arm64; the release run's other Wine and Windows tests.
 #   - Known: as in 20261125.2.
-#   r20261128.2: picked (release-20261128.2, 492ce6754) but not published: its run's new icon
-#   check expected icons on a Windows Server runner that has no icon font. 20261128.3 carries it.
-#   r20261128.3: Icons on the window menu, as the macOS app has them, and a list of shells beside
-#   the tab bar's +.
+#   r20261128.2, r20261128.3: picked (492ce6754; 9c3bb44c4) but not published: their runs' new
+#   icon check found icons missing on real Windows x64. The menu had them; the test pipe misread a
+#   bitmap handle whose top bit was set (a signed compare). 20261128.4 carries both, fixed.
+#   r20261128.4: Icons on the window menu, a list of shells beside the +, and an offer to set up a
+#   uv or pip install.
 #   - New: About, Open config, Reload config and Font > Reset size show the macOS app's icons, drawn
 #   from Windows' own icon font (Segoe Fluent Icons, else Segoe MDL2 Assets) in the menu's text
 #   colour, sharp at every scale; where Windows has neither font the menu has no icons, as before.
@@ -361,10 +362,14 @@
 #   PowerShell, Command Prompt, each WSL distribution); a pick opens one tab with that shell after
 #   the current one, and the default shell stays as it is. The command palette has the same as
 #   "New tab: <shell>".
-#   - Tested on this release's source: the four icons on real Windows 11 (Arm64) in the release run;
-#   under Wine: the chevron's list, a pick opening one Command Prompt tab with the default
-#   unchanged, the palette entries, the + and the caption, the tabs, splits, full screen, title bar and the
-#   menu icons (none without an icon font, the four with a stand-in font).
+#   - New, for uv and pip installs that are not set up yet: What's new (or a first welcome) asks once
+#   whether to add Ghostty to the Start menu and Explorer, and a button left of the "?" does the
+#   same as `ghostty +setup --yes` (right-click: Don't show again). Never for the setup.exe or in
+#   batch mode.
+#   - Tested on this release's source: the four icons on real Windows x64 and Arm64 in the release
+#   run, three starts each; under Wine: the chevron's list, a pick opening one Command Prompt tab
+#   with the default unchanged, the palette entries, the offer and the button (shown only from a
+#   pip folder, gone after setting up, the caption still drags), the tabs, title bar and menu icons.
 #   - Known: as in 20261125.2.
 # conpty: Microsoft's console host for pseudoconsoles (conpty.dll + OpenConsole.exe, MIT), the
 #   NuGet package Microsoft.Windows.Console.ConPTY; the commit column is the package's SHA-256.
@@ -382,7 +387,7 @@
 #   branch, so a test build of another commit finds its own base on it.
 #
 # name          version                url                                                                commit
-ghostty         1.4.1-dev+r20261128.3  git+https://github.com/congzhangzh/ghostty.git#release-20261128.3  9c3bb44c44967a0a7a28e5d7e7f5fed758e0a2b3
+ghostty         1.4.1-dev+r20261128.4  git+https://github.com/congzhangzh/ghostty.git#release-20261128.4  2d7a778d4dcd52ad7881f4fa8814c84ada4ea23c
 ghostty-base    main                   git+https://github.com/ghostty-org/ghostty.git#main                11ed660d99fd0dd8dadcaf456db31b71f0f21beb
 conpty          1.25.261109001         https://www.nuget.org/api/v2/package/Microsoft.Windows.Console.ConPTY/1.25.261109001  sha256:3d77f535df848e44225c2a8912ac844fecb23f3057732b639f3034b587496f09
 py-screen       0.1.0                  git+https://github.com/congzhangzh/py-screen.git                    f42a2cdedf6cf25c6941588e331e5e58755912ec
