@@ -18,11 +18,21 @@ echo "#    icon fonts here: ${fonts:-none}"
 want=$([ -n "$fonts" ] && echo "4112 4144 4160 8224" || echo none)
 # ROUNDS fresh starts (default 3): the same four every time, not a start that happens to pass
 # (run 46205964047 had two of the four on x64, run 46202964812 none).
+# Each start has a deadline (START_S, default 120 s): a Ghostty that hangs is killed and the check fails at once,
+# with its last pipe reply and its log's tail, instead of holding the job (release 20261205.3's x64 run hung here).
 for r in $(seq "${ROUNDS:-3}"); do
   "$exe" > "$out/ghostty-$r.log" 2>&1 & pid=$!
-  for _ in $(seq 60); do sleep 1; ctl '{"cmd":"hello"}' | grep -q '"ok":true' && break; done; sleep 2
-  ctl '{"cmd":"menu"}' > "$out/menu-$r.json"
-  taskkill //F //IM ghostty.exe > /dev/null 2>&1 || kill $pid 2> /dev/null
+  ( sleep "${START_S:-120}"; echo "TIMEOUT" > "$out/timeout-$r"; taskkill //F //T //IM ghostty.exe > /dev/null 2>&1 ) & guard=$!
+  last=none
+  for _ in $(seq 60); do sleep 1; last=$(ctl '{"cmd":"hello"}'); grep -q '"ok":true' <<< "$last" && break; [ -e "$out/timeout-$r" ] && break; done; sleep 2
+  [ -e "$out/timeout-$r" ] || ctl '{"cmd":"menu"}' > "$out/menu-$r.json"
+  kill $guard 2> /dev/null; wait $guard 2> /dev/null
+  taskkill //F //T //IM ghostty.exe > /dev/null 2>&1 || kill $pid 2> /dev/null
+  if [ -e "$out/timeout-$r" ] || [ ! -s "$out/menu-$r.json" ]; then
+    echo "FAIL start $r: no menu within ${START_S:-120} s; last hello reply: ${last:-none}"
+    echo "#    its log's last lines:"; tail -n 20 "$out/ghostty-$r.log" | tr -d '\r' | sed 's/^/#    /'
+    exit 1
+  fi
   sleep 2
   got=$(${PY:-python} -I -c '
 import json, sys

@@ -415,6 +415,17 @@
 #   override, +doctor's three sources, Fast greyed and forced, the present and menu icon tests;
 #   on real Windows x64 and Arm64 in the release run.
 #   - Known: as in 20261125.2.
+#   r20261205.4: the Drawing menu (20261205.3 was not published), translations one file a language.
+#   - 20261205.3 (3f00d35ae) hung in its release run on real Windows x64 while the menus were read
+#   (Arm64 passed); the run was cancelled and it was never published. Its menu probed OpenGL on
+#   the window's thread when it opened; now the menu never probes: Fast is greyed only when this
+#   start already found it missing, else it is tried at the next start, which falls back to Safe.
+#   - The host's translations are one file per language (windows/i18n/<lang>.txt), machine-made;
+#   corrections are welcome (windows/i18n/README.md). The program's strings are unchanged.
+#   - The kit's menu icon check gives each start a deadline and fails with the last reply.
+#   - Tested on this release's source under Wine: the Drawing menu (31 checks, no probe after a
+#   menu dump), the present and menu icon tests; on real Windows x64 and Arm64 in the release run.
+#   - Known: as in 20261125.2.
 # conpty: Microsoft's console host for pseudoconsoles (conpty.dll + OpenConsole.exe, MIT), the
 #   NuGet package Microsoft.Windows.Console.ConPTY; the commit column is the package's SHA-256.
 #   ci/build.sh puts both files, unmodified, beside ghostty.exe when the source side-loads them
@@ -431,7 +442,7 @@
 #   branch, so a test build of another commit finds its own base on it.
 #
 # name          version                url                                                                commit
-ghostty         1.4.1-dev+r20261205.3  git+https://github.com/congzhangzh/ghostty.git#release-20261205.3  3f00d35aebb350d115929b457d456924f8344cd1
+ghostty         1.4.1-dev+r20261205.4  git+https://github.com/congzhangzh/ghostty.git#release-20261205.4  74f133f7bf3bfee94c942d89b7997532b999999d
 ghostty-base    main                   git+https://github.com/ghostty-org/ghostty.git#main                11ed660d99fd0dd8dadcaf456db31b71f0f21beb
 conpty          1.25.261109001         https://www.nuget.org/api/v2/package/Microsoft.Windows.Console.ConPTY/1.25.261109001  sha256:3d77f535df848e44225c2a8912ac844fecb23f3057732b639f3034b587496f09
 py-screen       0.1.0                  git+https://github.com/congzhangzh/py-screen.git                    f42a2cdedf6cf25c6941588e331e5e58755912ec
