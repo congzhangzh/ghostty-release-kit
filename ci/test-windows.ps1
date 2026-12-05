@@ -478,6 +478,62 @@ if (-not $hasPipe -or -not (Test-Path "$Probes\e2e.exe")) {
 	Get-Process ghostty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
+# --- 8b. The jump list's new tabs: `ghostty.exe --new-tab…` hands the request to the running Ghostty
+# over its same-user pipe (windows/opentab.c) and exits; a request outside the fixed set is refused;
+# with no Ghostty running, the click opens a window of its own.
+Section '8b. Jump list: new tabs through the open pipe'
+# (-and and -or have the same precedence in PowerShell: grouped by hand.)
+$hasOpen = ([System.Text.Encoding]::Unicode.GetString($bytes)).Contains('ghostty-open-') -or
+	([System.Text.Encoding]::ASCII.GetString($bytes)).Contains('ghostty-open-')
+if (-not ($hasPipe -and $hasOpen)) {
+	Say 'info' 'not tried: this ghostty.exe has no open pipe or no test-control pipe'
+} else {
+	Get-Process ghostty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+	$env:GHOSTTY_TEST_CONTROL = '1'
+	function Open-Tabs([int] $id) {  # tabs per window, e.g. "2" or "3 1"
+		$o = (& $exe.FullName --ctl $id '{"cmd":"list"}' 2>$null | Out-String)
+		try { return (@((ConvertFrom-Json $o).windows | ForEach-Object { @($_.tabs).Count }) -join ' ') } catch { return 'none' }
+	}
+	function Wait-Ctl([int] $id) {
+		for ($i = 0; $i -lt 60; $i++) {
+			Start-Sleep -Seconds 1
+			if ((& $exe.FullName --ctl $id '{"cmd":"hello"}' 2>$null | Out-String) -match '"ok":true') { return $true }
+		}
+		return $false
+	}
+	function Open-Client([string] $arg, [string] $name) {  # the exit code, or -1 when it did not exit in 15 s
+		$c = Start-Process -FilePath $exe.FullName -ArgumentList $arg -PassThru -RedirectStandardError "$Out\open-$name.err"
+		if (-not $c.WaitForExit(15000)) { return -1 }
+		return $c.ExitCode
+	}
+	$a = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardError "$Out\open-a.err"
+	Check (Wait-Ctl $a.Id) 'open: Ghostty A answers on its test pipe'
+	Check ((Open-Tabs $a.Id) -eq '1') "open: A has one window, one tab ($(Open-Tabs $a.Id))"
+	Check ((Open-Client '--new-tab' 'c1') -eq 0) 'open: --new-tab: the client exits 0'
+	Start-Sleep -Seconds 2
+	Check ((Open-Tabs $a.Id) -eq '2') "open: --new-tab: A has 2 tabs in the same window ($(Open-Tabs $a.Id))"
+	Check ((Open-Client '--new-tab=cmd.exe' 'c2') -eq 0) 'open: --new-tab=cmd.exe: the client exits 0'
+	Start-Sleep -Seconds 2
+	Check ((Open-Tabs $a.Id) -eq '3') "open: --new-tab=cmd.exe: 3 tabs ($(Open-Tabs $a.Id))"
+	$dir = Join-Path $env:TEMP 'ghostty open tab'
+	New-Item -ItemType Directory -Force -Path $dir | Out-Null
+	Check ((Open-Client "`"--new-tab-in=$dir\.`"" 'c3') -eq 0) 'open: --new-tab-in=<folder>: the client exits 0'
+	Start-Sleep -Seconds 2
+	Check ((Open-Tabs $a.Id) -eq '4') "open: --new-tab-in: 4 tabs ($(Open-Tabs $a.Id))"
+	$bad = Start-Process -FilePath $exe.FullName -ArgumentList '--new-tab=notepad.exe' -PassThru -RedirectStandardError "$Out\open-c4.err"
+	Start-Sleep -Seconds 6
+	Check ((Open-Tabs $a.Id) -eq '4') 'open: --new-tab=notepad.exe (not one of its shells): no tab in A'
+	Check ((Get-Content "$Out\open-a.err" -Raw -ErrorAction SilentlyContinue) -match 'request refused') 'open: A logged the refusal'
+	Check (-not $bad.HasExited) 'open: the refused click opened a window of its own'
+	Get-Process ghostty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+	Start-Sleep -Seconds 2
+	$n = Start-Process -FilePath $exe.FullName -ArgumentList '--new-tab' -PassThru -RedirectStandardError "$Out\open-none.err"
+	Start-Sleep -Seconds 6
+	Check (-not $n.HasExited) 'open: --new-tab with no Ghostty running: a window of its own'
+	Get-Process ghostty -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+	Remove-Item Env:GHOSTTY_TEST_CONTROL
+}
+
 # --- 9. Fonts: which face Windows' own fonts give Ghostty for Chinese, Japanese and emoji
 # (ci/fonts-test.sh, lane A's: types a line of Chinese, Japanese and emoji through the test pipe, reads the
 # log's "found codepoint ... in fallback face=" lines and counts coloured pixels in a pane

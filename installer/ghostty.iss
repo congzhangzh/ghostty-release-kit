@@ -16,6 +16,9 @@
 ;   - Ghostty in the Start menu, with the AppUserModelID GhosttyForWindows.Ghostty: Windows
 ;     shows the app's own notifications (WinRT toasts) under that name;
 ;   - "Open Ghostty here" on a folder and a folder's background in Explorer;
+;   - "Run in Ghostty" on the right-click menu of .ps1 .bat .cmd .py .sh (a verb beside the others:
+;     the default one, double-click, is never touched), each with a runner that is installed;
+;   - App Paths: `ghostty` in Win+R and in Explorer's address bar (there, in that folder);
 ;   - an entry in Settings > Apps (Apps & features), whose uninstaller removes all of the above.
 ;     It leaves the user's own files: the config and logs in %LOCALAPPDATA%\ghostty.
 ; Unsigned for now: SmartScreen shows "Windows protected your PC" (unknown publisher) on the
@@ -110,6 +113,29 @@ Root: HKCU; Subkey: "Software\Classes\Drive\shell\GhosttyHere"; ValueType: strin
 Root: HKCU; Subkey: "Software\Classes\Drive\shell\GhosttyHere"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""
 Root: HKCU; Subkey: "Software\Classes\Drive\shell\GhosttyHere\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ghostty.exe"" --working-directory=""%V\."""
 
+;
+; "Run in Ghostty" (as `ghostty +setup` writes it, windows/setup.c): the script runs in a new Ghostty
+; window in its folder (%W), which stays when it ends; its path goes to the runner as one argument.
+; The runner is chosen here ([Code]); a script type with none installed gets no entry.
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ps1\shell\GhosttyRun"; ValueType: string; ValueName: ""; ValueData: "Run in Ghostty"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ps1\shell\GhosttyRun"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ps1\shell\GhosttyRun\command"; ValueType: string; ValueName: ""; ValueData: "{code:RunCommand|ps1}"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bat\shell\GhosttyRun"; ValueType: string; ValueName: ""; ValueData: "Run in Ghostty"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bat\shell\GhosttyRun"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bat\shell\GhosttyRun\command"; ValueType: string; ValueName: ""; ValueData: "{code:RunCommand|bat}"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.cmd\shell\GhosttyRun"; ValueType: string; ValueName: ""; ValueData: "Run in Ghostty"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.cmd\shell\GhosttyRun"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.cmd\shell\GhosttyRun\command"; ValueType: string; ValueName: ""; ValueData: "{code:RunCommand|cmd}"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.py\shell\GhosttyRun"; ValueType: string; ValueName: ""; ValueData: "Run in Ghostty"; Flags: uninsdeletekey; Check: HasRunner('py')
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.py\shell\GhosttyRun"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""; Check: HasRunner('py')
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.py\shell\GhosttyRun\command"; ValueType: string; ValueName: ""; ValueData: "{code:RunCommand|py}"; Check: HasRunner('py')
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.sh\shell\GhosttyRun"; ValueType: string; ValueName: ""; ValueData: "Run in Ghostty"; Flags: uninsdeletekey; Check: HasRunner('sh')
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.sh\shell\GhosttyRun"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\ghostty.exe"""; Check: HasRunner('sh')
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.sh\shell\GhosttyRun\command"; ValueType: string; ValueName: ""; ValueData: "{code:RunCommand|sh}"; Check: HasRunner('sh')
+; App Paths: `ghostty` in Win+R and Explorer's address bar starts this exe.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\ghostty.exe"; ValueType: string; ValueName: ""; ValueData: "{app}\ghostty.exe"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\ghostty.exe"; ValueType: string; ValueName: "Path"; ValueData: "{app}"
+
 [Run]
 Filename: "{app}\ghostty.exe"; Description: "Start Ghostty"; Flags: nowait postinstall skipifsilent
 
@@ -117,6 +143,57 @@ Filename: "{app}\ghostty.exe"; Description: "Start Ghostty"; Flags: nowait posti
 ApplicationsFound2=Ghostty is running and must be closed to update it. Closing it ends the shells and programs running in its windows. Setup can close it now, or you can close it yourself and click Next.
 
 [Code]
+// "Run in Ghostty": the runner of a script type ('ps1', 'bat', 'cmd', 'py', 'sh') and the
+// arguments around the script's path, as windows/setup.c run_runner chooses them; '' when none
+// is installed. Paths are written for the 64-bit (or arm64) Ghostty, so System32 is named as
+// such, not as this 32-bit setup sees it.
+function Runner(Kind: String; var Args: String): String;
+var
+  P, V: String;
+begin
+  Result := '';
+  Args := '"%1"';
+  if Kind = 'ps1' then begin
+    Args := '-NoLogo -File "%1"';
+    P := ExpandConstant('{commonpf64}\PowerShell\7\pwsh.exe');
+    if FileExists(P) then Result := P
+    else Result := ExpandConstant('{win}\System32\WindowsPowerShell\v1.0\powershell.exe');
+  end else if (Kind = 'bat') or (Kind = 'cmd') then begin
+    Args := '/d /c "%1"';
+    Result := ExpandConstant('{win}\System32\cmd.exe');
+  end else if Kind = 'py' then begin
+    P := ExpandConstant('{win}\py.exe');
+    if FileExists(P) then Result := P
+    else begin
+      P := ExpandConstant('{localappdata}\Programs\Python\Launcher\py.exe');
+      if FileExists(P) then Result := P;
+    end;
+  end else if Kind = 'sh' then begin
+    P := ExpandConstant('{commonpf64}\Git\bin\bash.exe');
+    if FileExists(P) then Result := P
+    else if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Lxss', 'DefaultDistribution', V) and (V <> '') then begin
+      // bash -c 'exec bash "$(wslpath -u "$0")"' <the script>: the path is $0, never parsed as code.
+      Args := '-e bash -c "exec bash \"$(wslpath -u \"$0\")\"" "%1"';
+      Result := ExpandConstant('{win}\System32\wsl.exe');
+    end;
+  end;
+end;
+
+function HasRunner(Kind: String): Boolean;
+var
+  Args: String;
+begin
+  Result := Runner(Kind, Args) <> '';
+end;
+
+function RunCommand(Kind: String): String;
+var
+  Args, R: String;
+begin
+  R := Runner(Kind, Args);
+  Result := '"' + ExpandConstant('{app}\ghostty.exe') + '" --working-directory="%W\." --wait-after-command=true -e "' + R + '" ' + Args;
+end;
+
 // Is a ghostty.exe of this install folder running? (Windows' process list, through WMI.)
 function GhosttyRunning(): Boolean;
 var
