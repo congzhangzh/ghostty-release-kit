@@ -405,6 +405,16 @@
 #   the pipe (refused requests, a silent client, a raised server, a lower client); on real
 #   Windows x64 and Arm64 in the release run (new tabs through the pipe, the installer).
 #   - Known: as in 20261125.2.
+#   r20261205.3: a Drawing menu.
+#   - Added: the window menu's Drawing: Safe (through the processor, the default), Balanced (DXGI),
+#   Fast (shared OpenGL/Direct3D; greyed, with the reason, where the driver lacks it). Kept per
+#   user in host.ini; it takes effect at the next start ("Restart Ghostty now?"). GHOSTTY_PRESENT,
+#   when set, wins and the menu says so. +doctor names where the choice came from; the command
+#   palette has "Drawing: Safe/Balanced/Fast".
+#   - Tested on this release's source under Wine: each choice across a restart, the environment
+#   override, +doctor's three sources, Fast greyed and forced, the present and menu icon tests;
+#   on real Windows x64 and Arm64 in the release run.
+#   - Known: as in 20261125.2.
 # conpty: Microsoft's console host for pseudoconsoles (conpty.dll + OpenConsole.exe, MIT), the
 #   NuGet package Microsoft.Windows.Console.ConPTY; the commit column is the package's SHA-256.
 #   ci/build.sh puts both files, unmodified, beside ghostty.exe when the source side-loads them
@@ -421,7 +431,7 @@
 #   branch, so a test build of another commit finds its own base on it.
 #
 # name          version                url                                                                commit
-ghostty         1.4.1-dev+r20261205.2  git+https://github.com/congzhangzh/ghostty.git#release-20261205.2  8973ddd141712ff196983fb67160569defe12ded
+ghostty         1.4.1-dev+r20261205.3  git+https://github.com/congzhangzh/ghostty.git#release-20261205.3  3f00d35aebb350d115929b457d456924f8344cd1
 ghostty-base    main                   git+https://github.com/ghostty-org/ghostty.git#main                11ed660d99fd0dd8dadcaf456db31b71f0f21beb
 conpty          1.25.261109001         https://www.nuget.org/api/v2/package/Microsoft.Windows.Console.ConPTY/1.25.261109001  sha256:3d77f535df848e44225c2a8912ac844fecb23f3057732b639f3034b587496f09
 py-screen       0.1.0                  git+https://github.com/congzhangzh/py-screen.git                    f42a2cdedf6cf25c6941588e331e5e58755912ec
