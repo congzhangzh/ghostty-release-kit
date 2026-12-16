@@ -4,10 +4,13 @@ Ghostty @VERSION@ for Windows (@ARCH@)
 An early build of the Ghostty terminal for Windows 10 (1809 or later) and 11, from
 https://github.com/congzhangzh/ghostty-release-kit. Not an official Ghostty release.
 
-Run ghostty.exe. It opens one window with PowerShell 7 (pwsh.exe) when it is installed, else
-Windows PowerShell, else cmd.exe; set another shell in the config, e.g.
+Run ghostty.exe. It opens one window with cmd.exe; set another shell in the config, e.g.
 
-    command = cmd.exe
+    command = pwsh.exe
+
+It opens in the folder it is started from: typed as "ghostty" in Explorer's address bar (after
+"ghostty.exe +setup --yes") or in a shell. From the Start menu, Win+R or a double-click it
+opens in your user folder. "working-directory = <folder>" in the config always wins.
 
 The config file is Ghostty's usual one (see https://ghostty.org/docs/config); on Windows
 ghostty.exe reads %LOCALAPPDATA%\ghostty\config.ghostty (the older name "config" there works
@@ -30,13 +33,11 @@ llvmpipe, see THIRD-PARTY-NOTICES.txt): it works everywhere, using the CPU. Keep
 folder beside ghostty.exe. GHOSTTY_GL=mesa or GHOSTTY_GL=system picks one; "ghostty.exe
 /stats" names the one in use. When neither works, Ghostty says why in a message box.
 
-Presenting frames: by default frames stay on the GPU (interop: OpenGL shares them with a DXGI
-flip-model swap chain, no copy through the CPU) where the graphics driver offers
-WGL_NV_DX_interop2; otherwise each frame is read back and shown through the DXGI swap chain;
-if that fails, Ghostty copies it to the window through the CPU (readback) and says so once. At
-start it says which on stderr: "present: interop (default where available; ...)" or "present:
-dxgi (default: interop unavailable: <why>; ...)". GHOSTTY_PRESENT=readback, dxgi or interop
-picks one.
+Drawing: by default each frame goes to the window through the CPU (Safe). The window menu's
+Drawing has two more: Balanced (a DXGI swap chain) and Fast (frames stay on the GPU, where the
+graphics driver offers WGL_NV_DX_interop2); a choice is kept and used from the next start.
+GHOSTTY_PRESENT=readback, dxgi or interop picks one and wins over the menu. At start Ghostty
+says on stderr which one it uses.
 
 Batch mode, for scripts and tests: set GHOSTTY_BATCH=1. Nothing opens by itself and nothing
 waits for a click: no What's new after an upgrade (it shows at the next normal start), no
