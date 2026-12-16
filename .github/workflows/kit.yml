@@ -345,6 +345,33 @@ jobs:
           set +e
           ./ci/menuicons-check.sh "$GEXE" menuicons > menuicons.txt 2>&1; rc=$?
           cat menuicons.txt; exit $rc
+      # The terminal is drawn the right way up (ci/upright-check.sh), through GDI and through DXGI: a fresh
+      # window has its text at the top. Reading the terminal's text cannot show a flipped picture.
+      - name: The picture is the right way up
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        shell: bash
+        env:
+          PY: python
+          PYTHONUTF8: '1'
+        run: |
+          set +e
+          ./ci/upright-check.sh "$GEXE" upright readback dxgi > upright.txt 2>&1; rc=$?
+          cat upright.txt; exit $rc
+      # The folder the first shell opens in (ci/launchdir-e2e.sh): the one Ghostty was started in, by path and
+      # by name through App Paths (as Explorer's address bar starts it); the user's folder from System32 or
+      # its own folder; an explicit working-directory wins.
+      - name: Ghostty opens in the folder it was started in
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        shell: bash
+        env:
+          GHOSTTY_BATCH: '1'
+        run: |
+          set +e
+          ./ci/launchdir-e2e.sh "$GEXE" launchdir > launchdir.txt 2>&1; rc=$?
+          { echo "### The start folder (${{ matrix.arch }})"; echo '```'; grep -vE '^#' launchdir.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat launchdir.txt; exit $rc
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -370,6 +397,11 @@ jobs:
             icon-e2e/*.txt
             icon-e2e/*.json
             menuicons/*.json
+            upright.txt
+            upright/*.json
+            upright/*.log
+            launchdir.txt
+            launchdir/*.txt
             resize/*/read-*.json
             resize/*/shot-*.json
             resize/*/ghostty.log

@@ -426,6 +426,18 @@
 #   - Tested on this release's source under Wine: the Drawing menu (31 checks, no probe after a
 #   menu dump), the present and menu icon tests; on real Windows x64 and Arm64 in the release run.
 #   - Known: as in 20261125.2.
+#   r20261216.1: Ghostty opens in the folder it is started from; the base moves to today's upstream.
+#   - Fixed: `ghostty` typed in Explorer's address bar, or in a shell, opened in the user's folder;
+#   it now opens in the folder it was typed in, and so do its new tabs. Starts with no folder
+#   chosen (the Start menu, Win+R, a double-click, the jump list, an elevated start) still open in
+#   the user's folder, and working-directory, in the config or on the command line, still wins.
+#   - Base: upstream main 5d1dc626f (299 commits newer), with upstream's fixes for two rare crashes:
+#   a resize with very many long combined characters, and scrolling or inserting lines among
+#   very many links.
+#   - Tested on this release's source under Wine: each kind of start (20261205.4 fails the same
+#   test), the present, tab, split, menu, hook and resize tests; on real Windows x64 and Arm64 in
+#   the release run, with new steps for the start folder and for a picture the right way up.
+#   - Known: as in 20261125.2.
 # conpty: Microsoft's console host for pseudoconsoles (conpty.dll + OpenConsole.exe, MIT), the
 #   NuGet package Microsoft.Windows.Console.ConPTY; the commit column is the package's SHA-256.
 #   ci/build.sh puts both files, unmodified, beside ghostty.exe when the source side-loads them
@@ -442,8 +454,8 @@
 #   branch, so a test build of another commit finds its own base on it.
 #
 # name          version                url                                                                commit
-ghostty         1.4.1-dev+r20261205.4  git+https://github.com/congzhangzh/ghostty.git#release-20261205.4  74f133f7bf3bfee94c942d89b7997532b999999d
-ghostty-base    main                   git+https://github.com/ghostty-org/ghostty.git#main                11ed660d99fd0dd8dadcaf456db31b71f0f21beb
+ghostty         1.4.1-dev+r20261216.1  git+https://github.com/congzhangzh/ghostty.git#release-20261216.1  0bd1093672db1cb437b91df0491b2b62e81ef367
+ghostty-base    main                   git+https://github.com/ghostty-org/ghostty.git#main                5d1dc626f6e6ca98cf6187042837c4c6ca1996f9
 conpty          1.25.261109001         https://www.nuget.org/api/v2/package/Microsoft.Windows.Console.ConPTY/1.25.261109001  sha256:3d77f535df848e44225c2a8912ac844fecb23f3057732b639f3034b587496f09
 py-screen       0.1.0                  git+https://github.com/congzhangzh/py-screen.git                    f42a2cdedf6cf25c6941588e331e5e58755912ec
 mesa-x86_64     26.3.1                 https://github.com/mmozeiko/build-mesa/releases/download/26.3.1/mesa-llvmpipe-x64-26.3.1.7z    sha256:08145a3717e0c1be0d97b74b53070f14eb39cb2f7de22f84fe20d1a581299c12

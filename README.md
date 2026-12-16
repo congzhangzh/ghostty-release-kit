@@ -20,6 +20,10 @@ yet. With the zip or with PyPI (`uv tool install ghostty-for-windows`), `ghostty
 adds the Start menu shortcut and "Open Ghostty here" as the setup does (`--remove` takes them out
 again), and `ghostty +doctor` checks an install.
 
+Ghostty opens in the folder it is started from: type `ghostty` in Explorer's address bar or in a
+shell. From the Start menu, Win+R or a double-click it opens in your user folder. To always open
+in one place, set `working-directory` in the config.
+
 Ghostty for Windows opens a local stats pipe (`\\.\pipe\ghostty-<pid>.stats`) for your own
 tools: frame timings, CPU and memory, tab titles. Only processes of your own user on this
 machine can open it, and it never carries what is on the screen. GHOSTTY_STATS_IPC=off turns it
